@@ -35,6 +35,9 @@ public enum ShellAction
 
     /// <summary>A screenshot notification was clicked.</summary>
     Notification,
+
+    /// <summary>Report a Bug was chosen on the taskbar or the ribbon.</summary>
+    ReportBug,
 }
 
 /// <summary>What the app was started to do.</summary>
@@ -57,6 +60,7 @@ public sealed record LaunchRequest(ShellAction Action, IReadOnlyList<string> Pat
         ["--stop-background"] = ShellAction.StopBackground,
         ["--screenshot"] = ShellAction.TakeScreenshot,
         ["--notification"] = ShellAction.Notification,
+        ["--report-bug"] = ShellAction.ReportBug,
     };
 
     public static string SwitchFor(ShellAction action) => Switches.First(pair => pair.Value == action).Key;

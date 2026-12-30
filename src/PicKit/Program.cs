@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using PicKit.Background;
 using PicKit.Core.Background;
 using PicKit.Core.Diagnostics;
+using PicKit.Core.Publik;
 using PicKit.Core.Shell;
 
 namespace PicKit;
@@ -36,7 +37,9 @@ public static class Program
         }
 
         using var channel = new InstanceChannel(InstanceName);
-        if (!channel.IsPrimary && HandOff(channel, request))
+
+        // A self-test has to go through this build's own start-up, not one that's already open.
+        if (!channel.IsPrimary && !PublikClient.IsSelfTest && HandOff(channel, request))
         {
             return 0;
         }

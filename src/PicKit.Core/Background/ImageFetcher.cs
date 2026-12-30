@@ -5,7 +5,7 @@ namespace PicKit.Core.Background;
 
 /// <summary>
 /// Downloads an image dragged from a web page whose browser passed along only its address.
-/// This is the one network request PicKit ever makes, and only when someone drops an image.
+/// Only happens when someone drops an image. PicKit's other requests all go to publik.
 /// </summary>
 public static class ImageFetcher
 {

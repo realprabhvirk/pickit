@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using PicKit.Core.Background;
+using PicKit.Core.Publik;
 using PicKit.Core.Rendering;
 using PicKit.Core.Settings;
 using PicKit.Core.Shell;
@@ -45,6 +46,8 @@ public partial class MainWindow : Window
             viewModel.ShowWaitingImages();
         };
         viewModel.ActivationRequested += BringToFront;
+        viewModel.ReportRequested += OpenReport;
+        NotePagesForReports();
     }
 
     protected override async void OnClosing(CancelEventArgs e)
@@ -65,6 +68,26 @@ public partial class MainWindow : Window
             _closeConfirmed = true;
             Close();
         }
+    }
+
+    /// <summary>Keeps the names of the last few places visited, which a bug report can include.</summary>
+    private void NotePagesForReports()
+    {
+        BugReport.NotePage("Home");
+        _viewModel.Editor.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(EditorViewModel.ActiveTool) && _viewModel.Editor.ActiveTool is { } tool)
+            {
+                BugReport.NotePage(tool.Name);
+            }
+        };
+        _viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.Page) && _viewModel.Page is { } page)
+            {
+                BugReport.NotePage(page is RenameViewModel ? "Rename all" : "Many images");
+            }
+        };
     }
 
     private void BindCanvasShortcuts()
@@ -166,9 +189,14 @@ public partial class MainWindow : Window
 
     private void OnOpenSettings(object sender, RoutedEventArgs e)
     {
+        BugReport.NotePage("Settings");
         var settings = new SettingsWindow { Owner = this, DataContext = _viewModel.CreateSettings() };
         settings.ShowDialog();
     }
+
+    private void OnReportBug(object sender, RoutedEventArgs e) => OpenReport();
+
+    private void OpenReport() => ReportBugWindow.ShowFor(this, _viewModel.Report);
 
     private void BringToFront()
     {

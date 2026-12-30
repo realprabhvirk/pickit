@@ -97,6 +97,11 @@
                 Margin="0,4,0,10"
                 Style="{StaticResource BodyHint}"
                 Text="Off by default, so files you share don't reveal where they were taken. Details are always removed once you've edited an image." />
+            <CheckBox Content="Share usage counts with publik" IsChecked="{Binding ShareUsage}" />
+            <TextBlock
+                Margin="0,4,0,10"
+                Style="{StaticResource BodyHint}"
+                Text="Tells publik that PicKit opened, and every 30 minutes that it's still running. The count is linked to your publik account and has no images, file names or other content. This one setting covers every publik app on this PC." />
             <Button
                 HorizontalAlignment="Left"
                 Command="{Binding ClearRecentCommand}"

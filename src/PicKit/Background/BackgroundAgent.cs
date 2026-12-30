@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using PicKit.Core.Background;
 using PicKit.Core.Diagnostics;
 using PicKit.Core.Imaging;
+using PicKit.Core.Publik;
 using PicKit.Core.Shell;
 using SkiaSharp;
 
@@ -41,7 +42,7 @@ internal sealed class BackgroundAgent : AgentWindow
 
         if (_settings.Load().ShowRibbon)
         {
-            _ribbon = new EdgeRibbonWindow(_settings, () => Launch([]), () => StartSnip("the ribbon"), OnDropped);
+            _ribbon = new EdgeRibbonWindow(_settings, () => Launch(ShellAction.Open, []), () => StartSnip("the ribbon"), OnDropped, () => Launch(ShellAction.ReportBug, []));
         }
     }
 
@@ -212,6 +213,13 @@ internal sealed class BackgroundAgent : AgentWindow
             return;
         }
 
+        // PicKit opens with Sign in with publik, and that includes its shortcuts.
+        if (!PublikFolder.Default.HasSignedIn)
+        {
+            Launch(ShellAction.Open, []);
+            return;
+        }
+
         Log.Info($"Snip started from {source}");
         try
         {
@@ -263,7 +271,7 @@ internal sealed class BackgroundAgent : AgentWindow
     {
         if (items.Paths.Count > 0)
         {
-            Launch(items.Paths.Take(MaxPathsPerLaunch).ToList());
+            Launch(ShellAction.Open, items.Paths.Take(MaxPathsPerLaunch).ToList());
         }
         else if (items.File is { } file)
         {
@@ -292,16 +300,16 @@ internal sealed class BackgroundAgent : AgentWindow
         }
         else
         {
-            Launch([path]);
+            Launch(ShellAction.Open, [path]);
         }
     }
 
-    private void Launch(IReadOnlyList<string> paths)
+    private void Launch(ShellAction action, IReadOnlyList<string> paths)
     {
         var start = new ProcessStartInfo(_executable) { UseShellExecute = false };
-        if (paths.Count > 0)
+        if (paths.Count > 0 || action != ShellAction.Open)
         {
-            start.ArgumentList.Add(LaunchRequest.SwitchFor(ShellAction.Open));
+            start.ArgumentList.Add(LaunchRequest.SwitchFor(action));
             start.ArgumentList.Add("--");
             foreach (var path in paths)
             {

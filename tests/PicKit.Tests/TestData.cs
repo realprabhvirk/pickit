@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.CompilerServices;
 using PicKit.Core.Diagnostics;
+using PicKit.Core.Publik;
 
 namespace PicKit.Tests;
 
@@ -14,6 +15,15 @@ internal static class TestData
     {
         var folder = Path.Combine(Path.GetTempPath(), "PicKitTests", $"data-{Environment.ProcessId}");
         AppPaths.Data = folder;
+        PublikFolder.DefaultRoot = Path.Combine(folder, "publik");
+
+        // Nothing listens here, so a test that forgets its fake publik can't reach the real one.
+        PublikClient.DefaultOrigin = new Uri("http://127.0.0.1:9");
+        foreach (var name in new[] { "DO_NOT_TRACK", "PUBLIK_TELEMETRY", "PUBLIK_API_KEY", "PUBLIK_APP_TOKEN" })
+        {
+            Environment.SetEnvironmentVariable(name, null);
+        }
+
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
             try

@@ -12,6 +12,11 @@ if (-not (Test-Path $dotnet)) { $dotnet = 'dotnet' }
 $root = Split-Path $PSScriptRoot -Parent
 $project = Join-Path $root 'src\PicKit\PicKit.csproj'
 
+# Without it, nobody could get past Sign in with publik. See AGENTS.md.
+if (-not (Test-Path (Join-Path $root 'publik-app-token.txt'))) {
+    throw 'A release needs publik-app-token.txt.'
+}
+
 if (Test-Path $Output) { Remove-Item $Output -Recurse -Force }
 
 & $dotnet publish $project -c Release -r win-x64 --self-contained true -o $Output

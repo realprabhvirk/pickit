@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using PicKit.Core.Background;
 using PicKit.Core.Diagnostics;
+using PicKit.Core.Publik;
 using PicKit.Core.Markup;
 using SkiaSharp;
 using ComDataObject = System.Runtime.InteropServices.ComTypes.IDataObject;
@@ -205,6 +206,7 @@ internal sealed class EdgeRibbonWindow : AgentWindow
     private const int MoveThreshold = 4;
     private const int MenuOpen = 1;
     private const int MenuHide = 2;
+    private const int MenuReport = 3;
     private const string Glyph = "";
 
     /// <summary>Barely there, but enough to count as part of the window for the pointer.</summary>
@@ -216,6 +218,7 @@ internal sealed class EdgeRibbonWindow : AgentWindow
     private readonly BackgroundSettingsStore _settings;
     private readonly Action _open;
     private readonly Action _snip;
+    private readonly Action _report;
     private readonly DropTarget _target;
     private readonly uint _appBarMessage;
     private bool _isAppBar;
@@ -233,12 +236,13 @@ internal sealed class EdgeRibbonWindow : AgentWindow
     private RibbonPart _hot;
     private Native.POINT _pressPoint;
 
-    public EdgeRibbonWindow(BackgroundSettingsStore settings, Action open, Action snip, Action<DroppedItems> dropped)
+    public EdgeRibbonWindow(BackgroundSettingsStore settings, Action open, Action snip, Action<DroppedItems> dropped, Action report)
         : base(Native.WS_POPUP, Native.WS_EX_LAYERED | Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW | Native.WS_EX_TOPMOST)
     {
         _settings = settings;
         _open = open;
         _snip = snip;
+        _report = report;
         _target = new DropTarget(SetDragOver, dropped);
         _appBarMessage = Native.RegisterWindowMessageW("PicKit.RibbonAppBar");
 
@@ -635,6 +639,7 @@ internal sealed class EdgeRibbonWindow : AgentWindow
         var menu = Native.CreatePopupMenu();
         Native.AppendMenuW(menu, Native.MF_STRING, MenuOpen, "Open PicKit");
         Native.AppendMenuW(menu, Native.MF_STRING, MenuHide, "Hide this ribbon");
+        Native.AppendMenuW(menu, Native.MF_STRING, MenuReport, BugReport.Title);
 
         // A menu only closes on an outside click if its window is in the foreground.
         Native.SetForegroundWindow(Handle);
@@ -650,6 +655,10 @@ internal sealed class EdgeRibbonWindow : AgentWindow
         {
             _settings.Update(settings => settings.ShowRibbon = false);
             Native.ShowWindow(Handle, Native.SW_HIDE);
+        }
+        else if (choice == MenuReport)
+        {
+            _report();
         }
     }
 }

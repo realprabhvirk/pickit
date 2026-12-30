@@ -1,0 +1,105 @@
+# Builds PicKit, runs every test, then makes the real installer and checks the app inside it.
+# It never publishes a release.
+name: Build
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  # publik asks for this on build machines, so a run is never counted as a person.
+  DO_NOT_TRACK: 1
+
+jobs:
+  tests:
+    name: ${{ matrix.suite }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [PicKit.Tests, PicKit.UiTests]
+    env:
+      PICKIT_SHOTS: ${{ github.workspace }}\shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build PicKit.slnx
+      - name: Test
+        run: dotnet test tests/${{ matrix.suite }} --no-build --logger trx --results-directory results
+      - name: Show what happened
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem results -Filter *.trx -ErrorAction SilentlyContinue) {
+            $run = ([xml](Get-Content $file -Raw)).TestRun
+            $counts = $run.ResultSummary.Counters
+            Write-Host "::notice title=${{ matrix.suite }}::$($counts.passed) passed, $($counts.failed) failed, $($counts.total) in all"
+            foreach ($test in @($run.Results.UnitTestResult | Where-Object outcome -eq 'Failed' | Select-Object -First 9)) {
+              $message = "$($test.Output.ErrorInfo.Message)`n$($test.Output.ErrorInfo.StackTrace)"
+              $message = $message.Substring(0, [Math]::Min(1500, $message.Length)) -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'
+              Write-Host "::error title=$($test.testName)::$message"
+            }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'PicKit.UiTests'
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 7
+
+  installer:
+    name: Installer and publik self-test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+      - name: Build the installer
+        shell: pwsh
+        run: ./tools/build-installer.ps1
+      - name: Install it
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "$env:LOCALAPPDATA\PicKit-build\installer\PicKit-*-Setup.exe"
+          Write-Host ("{0}: {1:N0} MB" -f $setup.Name, ($setup.Length / 1MB))
+          $install = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=""' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "The installer stopped with $($install.ExitCode)." }
+          if (Get-ChildItem "$env:LOCALAPPDATA\Programs\PicKit" -Recurse -Filter *.onnx) { throw 'The release contains an AI model.' }
+      - name: publik self-test, from the installed app
+        shell: pwsh
+        env:
+          PUBLIK_SELF_TEST: 1
+        run: |
+          $line = (& "$env:LOCALAPPDATA\Programs\PicKit\PicKit.exe" | Out-String).Trim()
+          $level = if ($line -like 'publik self-test: ok pickit *') { 'notice' } else { 'error' }
+          Write-Host "::${level} title=Self-test::$(if ($line) { $line } else { 'The app printed nothing.' })"
+          if ($level -eq 'error') { exit 1 }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: ~\AppData\Local\PicKit-build\installer\*.exe
+          if-no-files-found: error
+          retention-days: 7

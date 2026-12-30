@@ -102,6 +102,40 @@
         </Setter>
     </Style>
 
+    <!-- Report a Bug: a round button, the same on every window that has it. -->
+    <Style x:Key="BugButton" TargetType="Button" BasedOn="{x:Null}">
+        <Setter Property="AutomationProperties.Name" Value="Report a Bug" />
+        <Setter Property="ToolTip" Value="Report a Bug" />
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Ellipse
+                            x:Name="Chrome"
+                            Fill="{DynamicResource ControlFillColorDefaultBrush}"
+                            Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                        <TextBlock
+                            FontSize="20"
+                            Style="{StaticResource IconText}"
+                            Text="&#xEBE8;" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Fill" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Chrome" Property="Fill" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Edit / Tools / Resize for: text tabs with a short accent underline, like Photos. -->
     <Style x:Key="PivotTab" TargetType="RadioButton" BasedOn="{x:Null}">
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />

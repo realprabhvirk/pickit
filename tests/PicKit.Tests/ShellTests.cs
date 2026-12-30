@@ -203,6 +203,7 @@ public class LaunchRequestTests
     [InlineData("--compress", ShellAction.Compress)]
     [InlineData("--RESIZE", ShellAction.Resize)]
     [InlineData("--remove-background", ShellAction.RemoveBackground)]
+    [InlineData("--report-bug", ShellAction.ReportBug)]
     public void Switches_select_the_action(string flag, ShellAction expected)
     {
         var request = LaunchRequest.Parse([flag, "--", @"C:\a.jpg"]);

@@ -4,7 +4,9 @@
 
 PicKit handles the image jobs that are too small for Photoshop and too annoying to do manually: resize this, crop this, redact this, compress this, remove this background, copy it, done.
 
-No accounts, no cloud, no projects, no library. Everything happens on your PC, and your images are never uploaded. The only network request PicKit ever makes is to download an image you drag in from a web page, when the browser passes along its address and not the image itself.
+Your images stay on your PC. Editing happens there, and nothing is uploaded, apart from any screenshot you choose to add to a bug report.
+
+PicKit opens with **Sign in with publik**, so it needs a free [publik](https://publikhq.com) account and an internet connection each time it starts. It also sends publik a usage count, which you can turn off, and has a **Report a Bug** button that sends only what it shows you. [PRIVACY.md](PRIVACY.md) lists every request it makes.
 
 ## What it does
 
@@ -26,7 +28,7 @@ Originals are safe by design. Files are written to a temporary name and swapped 
 
 ## Requirements
 
-Windows 10 version 1809 or later, or Windows 11, on 64-bit. The installer includes everything else, so .NET doesn't need to be installed.
+Windows 10 version 1809 or later, or Windows 11, on 64-bit, with an internet connection and a publik account. The installer includes .NET. Signing in uses Microsoft Edge WebView2, which Windows 11 and most Windows 10 PCs already have.
 
 ## Building
 
@@ -52,13 +54,15 @@ To build the installer, install [Inno Setup](https://jrsoftware.org/isinfo.php),
 .\tools\build-installer.ps1
 ```
 
+A build made from this source opens with the same sign-in, using the public app token in `publik-app-token.txt`.
+
 Build output goes to `%LOCALAPPDATA%\PicKit-build`, which keeps binaries out of OneDrive.
 
 ## How it's put together
 
 | Project | Purpose |
 |---|---|
-| `src/PicKit.Core` | Image processing, documents and undo, export, metadata, rename, batch, Explorer registration. No UI |
+| `src/PicKit.Core` | Image processing, documents and undo, export, metadata, rename, batch, Explorer registration, publik sign-in. No UI |
 | `src/PicKit` | The WPF app: canvas, tools, panels and Windows services |
 | `tests/PicKit.Tests` | Unit tests, including deliberately damaged files and 100-megapixel images |
 | `tests/PicKit.UiTests` | The real window, driven off-screen so it never touches your mouse, focus or clipboard |
@@ -70,7 +74,7 @@ Some decisions are worth knowing:
 - **Metadata removal rewrites the file's container**, so photos aren't recompressed. Anything that doesn't validate falls back to re-encoding pixels.
 - **Explorer starts one process per selected file**, so later launches pass their file to the running PicKit before any UI starts.
 
-More detail: [background removal](docs/BACKGROUND-REMOVAL.md), [testing](docs/TESTING.md), [third-party notices](THIRD-PARTY-NOTICES.md).
+More detail: [privacy](PRIVACY.md), [background removal](docs/BACKGROUND-REMOVAL.md), [testing](docs/TESTING.md), [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ## Licence
 
