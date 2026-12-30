@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Presets\presets.json" LogicalName="PicKit.Core.Presets.presets.json" />
+    <!-- Public by design: it can only register an install of PicKit with publik. -->
+    <EmbeddedResource Include="..\..\publik-app-token.txt" LogicalName="PicKit.Core.publik-app-token.txt" Condition="Exists('..\..\publik-app-token.txt')" />
   </ItemGroup>
 
   <ItemGroup>

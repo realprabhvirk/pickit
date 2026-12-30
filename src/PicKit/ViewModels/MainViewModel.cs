@@ -63,7 +63,8 @@ public sealed partial class MainViewModel : ObservableObject
         ClipboardService clipboard,
         RecentFiles? recent = null,
         ImageInbox? inbox = null,
-        BackgroundSettingsStore? background = null)
+        BackgroundSettingsStore? background = null,
+        ReportBugViewModel? report = null)
     {
         _settings = settings;
         _dialogs = dialogs;
@@ -71,6 +72,7 @@ public sealed partial class MainViewModel : ObservableObject
         _recent = recent ?? new RecentFiles();
         _inbox = inbox ?? new ImageInbox(trash: RecycleBin.Send);
         _background = background ?? new BackgroundSettingsStore();
+        Report = report ?? new ReportBugViewModel(dialogs);
         RefreshRecent();
         _saver = new DocumentSaver(settings, dialogs);
         Editor = new EditorViewModel(dialogs, _saver);
@@ -79,6 +81,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Asks the window to come to the front.</summary>
     public event Action? ActivationRequested;
+
+    /// <summary>Asks the window to open the Report a Bug page.</summary>
+    public event Action? ReportRequested;
+
+    public ReportBugViewModel Report { get; }
 
     public EditorViewModel Editor { get; }
 
@@ -176,6 +183,12 @@ public sealed partial class MainViewModel : ObservableObject
         if (bringToFront)
         {
             ActivationRequested?.Invoke();
+        }
+
+        if (request.Action == ShellAction.ReportBug)
+        {
+            ReportRequested?.Invoke();
+            return;
         }
 
         // Opened from Windows with nothing to open, so anything waiting comes up first.

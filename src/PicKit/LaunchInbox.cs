@@ -23,6 +23,18 @@ public sealed class LaunchInbox
         RequestArrived?.Invoke();
     }
 
+    /// <summary>
+    /// Takes out any request to report a bug, which the sign-in window can answer by itself. The
+    /// rest has to wait until someone has signed in.
+    /// </summary>
+    public bool TakeReportRequest()
+    {
+        lock (_gate)
+        {
+            return _waiting.RemoveAll(request => request.Action == ShellAction.ReportBug) > 0;
+        }
+    }
+
     /// <summary>Takes everything waiting, with requests for the same action combined in order.</summary>
     public IReadOnlyList<LaunchRequest> TakeMerged()
     {

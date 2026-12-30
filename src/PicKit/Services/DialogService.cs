@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 using PicKit.Core.Imaging;
+using PicKit.Core.Publik;
 using PicKit.Views;
 using SkiaSharp;
 
@@ -19,6 +20,7 @@ public class DialogService
 {
     public virtual void ShowError(string title, string message, string? details = null, string closeLabel = "OK")
     {
+        BugReport.NoteMessage(title);
         var dialog = new MessageDialog(title, message, details, closeLabel) { Owner = ActiveWindow() };
         dialog.ShowDialog();
     }

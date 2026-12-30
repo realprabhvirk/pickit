@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PicKit.Core.Background;
 using PicKit.Core.Diagnostics;
+using PicKit.Core.Publik;
 using PicKit.Core.Settings;
 using PicKit.Core.Shell;
 using PicKit.Services;
@@ -21,6 +22,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly BackgroundSettingsStore _backgroundSettings;
     private readonly BackgroundControl? _backgroundControl;
     private readonly DialogService? _dialogs;
+    private readonly PublikFolder _publik;
 
     [ObservableProperty]
     private bool _runInBackground;
@@ -56,6 +58,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _keepPhotoDetails;
 
     [ObservableProperty]
+    private bool _shareUsage;
+
+    [ObservableProperty]
     private bool _explorerMenu;
 
     [ObservableProperty]
@@ -71,7 +76,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         Action recentCleared,
         BackgroundSettingsStore? background = null,
         BackgroundControl? backgroundControl = null,
-        DialogService? dialogs = null)
+        DialogService? dialogs = null,
+        PublikFolder? publik = null)
     {
         _settings = settings;
         _recent = recent;
@@ -80,6 +86,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         _backgroundSettings = background ?? new BackgroundSettingsStore();
         _backgroundControl = backgroundControl;
         _dialogs = dialogs;
+        _publik = publik ?? PublikFolder.Default;
+        _shareUsage = _publik.CountsUsage;
         _runInBackground = shell.IsBackgroundRegistered;
         _showRibbon = _backgroundSettings.Load().ShowRibbon;
         _saveFolder = _backgroundSettings.SaveFolder;
@@ -120,6 +128,18 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnKeepPhotoDetailsChanged(bool value) =>
         Update(settings => settings.MetadataHandling = value ? MetadataHandling.Keep : MetadataHandling.Remove);
+
+    partial void OnShareUsageChanged(bool value)
+    {
+        try
+        {
+            _publik.CountsUsage = value;
+        }
+        catch (PublikException)
+        {
+            StatusText = "PicKit couldn't change this setting.";
+        }
+    }
 
     partial void OnAppearanceChanged(AppAppearance value)
     {

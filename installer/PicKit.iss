@@ -2,7 +2,7 @@
 ; user's own profile is touched. Build with tools/build-installer.ps1.
 
 #define AppName "PicKit"
-#define AppVersion "1.3.0"
+#define AppVersion "1.4.0"
 #define Publisher "PicKit"
 #define PublishDir GetEnv("LOCALAPPDATA") + "\PicKit-build\publish"
 #define OutputFolder GetEnv("LOCALAPPDATA") + "\PicKit-build\installer"
@@ -63,6 +63,8 @@ Filename: "{app}\PicKit.exe"; Parameters: "--unregister"; Flags: runhidden; RunO
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\PicKit"
+; Only PicKit's own publik key. The rest of that folder is shared with other publik apps.
+Type: files; Name: "{localappdata}\publik\apps\pickit.json"
 
 [Code]
 const

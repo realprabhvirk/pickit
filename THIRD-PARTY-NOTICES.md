@@ -11,6 +11,7 @@ PicKit uses the following software.
 | [MetadataExtractor](https://github.com/drewnoakes/metadata-extractor-dotnet) | Reading image metadata | Apache 2.0 |
 | [XmpCore](https://github.com/drewnoakes/xmp-core-dotnet) | Reading XMP, used by MetadataExtractor | BSD 3-Clause |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MVVM helpers | MIT |
+| [WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) | Showing the publik sign-in page | BSD 3-Clause |
 | [xUnit](https://xunit.net) | Tests only, not distributed | Apache 2.0 |
 
 ## Background removal model

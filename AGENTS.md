@@ -1,0 +1,11 @@
+## publik API
+- Base URL: https://publikhq.com/api/v1. PicKit calls no model (`USES_AI = false`), so it only uses `POST /installs`, `GET /wallet` and `POST /telemetry`, plus `POST https://publikhq.com/api/report` for bug reports
+- Sign in with publik: the gate in `src/PicKit.Core/Publik/Publik.cs` runs at start-up from `App.xaml.cs`, before the first window; it also sends usage telemetry. The sign-in runs inside the app (embed_url), never in a browser
+- Bug button: `src/PicKit.Core/Publik/publik-report.cs`. publik's scan looks for that file name, the slug, `/api/report` and `Report a Bug`
+- Key: per-install `pk_` from POST /installs, stored at `%LOCALAPPDATA%\publik\apps\pickit.json`; env PUBLIK_API_KEY overrides it in development
+- App token: `publik-app-token.txt` (public by design, committed), built into the app; env PUBLIK_APP_TOKEN overrides it
+- Never print or log a key
+- Tests use `FakePublik` and must never contact publikhq.com. Reports go to people
+- Prove a build: `PUBLIK_SELF_TEST=1` makes the built app print `publik self-test: ok pickit <version>` and exit. The Build workflow does this with the installed app
+- What PicKit sends is described in `PRIVACY.md`. Keep it, `README.md` and the settings text true when that changes
+- Docs: https://publikhq.com/llms.txt, https://publikhq.com/developers, https://publikhq.com/skills/api.md

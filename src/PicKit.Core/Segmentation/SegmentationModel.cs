@@ -2,7 +2,7 @@ namespace PicKit.Core.Segmentation;
 
 /// <summary>
 /// Everything specific to one model, so a different one can be dropped in without touching
-/// the engine or the tool. Models aren't downloaded at run time: PicKit never needs the internet.
+/// the engine or the tool. Models aren't downloaded at run time, and images never leave the PC.
 /// </summary>
 public sealed record SegmentationModel
 {

@@ -4,10 +4,12 @@
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `tests/PicKit.Tests` | 428 | Resize, crop, compression, conversion, undo, rename, batch, metadata, clipboard formats, Explorer registration |
-| `tests/PicKit.UiTests` | 266 | The real window end to end: every tool, save flows, prompts, batch, rename, display scaling, accessibility names |
+| `tests/PicKit.Tests` | 460 | Resize, crop, compression, conversion, undo, rename, batch, metadata, clipboard formats, Explorer registration, publik sign-in, usage counts, bug reports |
+| `tests/PicKit.UiTests` | 278 | The real window end to end: every tool, save flows, prompts, batch, rename, display scaling, accessibility names, the sign-in window and the bug report page |
 
-The UI tests run off-screen, never take focus, and use an in-memory clipboard, so they can run while the PC is being used. Registry tests write only under a throwaway key.
+The UI tests run off-screen, never take focus, and use an in-memory clipboard, so they can run while the PC is being used. Registry tests write only under a throwaway key. Anything to do with publik talks to a fake one on the same PC, and never to the real site.
+
+The Build workflow runs both suites on Windows for every pull request. It also builds the installer, installs it, and runs the installed app with `PUBLIK_SELF_TEST=1`, which prints `publik self-test: ok pickit <version>` once the real publik has answered.
 
 For a longer run of the damaged-file tests:
 
@@ -18,7 +20,7 @@ dotnet test tests/PicKit.Tests --filter HostileInputTests
 
 ## Measured on a Ryzen 5 7530U laptop with 16 GB of RAM
 
-These were taken on 2026-11-02 with Chrome and OneDrive active.
+These were taken on 2026-11-02 with Chrome and OneDrive active, before PicKit opened with Sign in with publik. Startup now also waits for publik to answer, and hasn't been measured again.
 
 | | |
 |---|---|
@@ -56,7 +58,7 @@ Selections over 100 can be dragged onto the window instead. `--unregister` was c
 
 ## Installer check
 
-Run on 2026-11-02 on Windows 11, without administrator rights, using Inno Setup 6.7.3 and a silent install with the default options.
+Run on 2026-11-02 on Windows 11, without administrator rights, using Inno Setup 6.7.3 and a silent install with the default options. That build still included the background removal model, which releases no longer do.
 
 | | |
 |---|---|
@@ -83,6 +85,15 @@ These need a person, or a real install, and have **not** been done yet.
 - [ ] The + button, Ctrl+T, Ctrl+W and Ctrl+Tab
 - [ ] Typing in the rename bar and pressing Enter renames the file
 - [ ] The eraser cuts pen and highlight strokes, and removes shapes and text whole
+
+**publik**
+
+- [ ] On a new PC, PicKit opens with Sign in with publik, and nothing else is on screen
+- [ ] Signing in with a real account finishes inside the window, then PicKit opens
+- [ ] The next start goes straight to PicKit
+- [ ] With no internet, it says so and offers Retry
+- [ ] Before signing in, Ctrl+Alt+S and the ribbon open the sign-in
+- [ ] Report a Bug opens from the command bar, the sign-in window, the taskbar menu and the ribbon's right-click menu
 
 **Snipping and the ribbon**
 

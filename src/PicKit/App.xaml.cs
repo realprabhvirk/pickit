@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using PicKit.Controls;
 using PicKit.Core.Diagnostics;
 using PicKit.Core.Files;
 using PicKit.Core.Imaging;
+using PicKit.Core.Publik;
 using PicKit.Core.Settings;
 using PicKit.Core.Shell;
 using PicKit.Services;
@@ -37,7 +39,7 @@ public partial class App : Application
         SliderSeeking.Register();
     }
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
@@ -47,17 +49,58 @@ public partial class App : Application
             return;
         }
 
+        try
+        {
+            // Closing the sign-in mustn't end the app before the main window has replaced it.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            await StartAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("PicKit could not start", ex);
+            new DialogService().ShowError("PicKit couldn't start", "Something went wrong while it was opening.", ex.ToString());
+            Shutdown(1);
+        }
+    }
+
+    /// <summary>
+    /// Everything here comes after Sign in with publik. Files sent by File Explorer in the
+    /// meantime wait in the inbox.
+    /// </summary>
+    private async Task StartAsync()
+    {
+        var publik = new PublikClient();
+        if (PublikClient.IsSelfTest)
+        {
+            SelfTestOutput.Write(await publik.SelfTestAsync());
+            Shutdown();
+            return;
+        }
+
         _settings = new SettingsStore();
         if (_settings.Current.Appearance != AppAppearance.System)
         {
             AppearanceService.Apply(_settings.Current.Appearance);
         }
 
-        _viewModel = new MainViewModel(_settings, new DialogService(), new ClipboardService());
+        var dialogs = new DialogService();
+        var report = new ReportBugViewModel(dialogs, publik);
+        AddTaskbarTask();
+
+        var signIn = new SignInWindow(publik, report);
+        if (!await SignInAsync(publik, signIn))
+        {
+            Shutdown();
+            return;
+        }
+
+        _viewModel = new MainViewModel(_settings, dialogs, new ClipboardService(), report: report);
         var window = new MainWindow(_viewModel, _settings);
         MainWindow = window;
         window.ContentRendered += (_, _) => Log.Info($"First paint after {(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds:0} ms");
         window.Show();
+        signIn.Finish();
+        ShutdownMode = ShutdownMode.OnLastWindowClose;
 
         _gather = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher) { Interval = GatherDelay };
         _gather.Tick += OnGatherFinished;
@@ -71,6 +114,58 @@ public partial class App : Application
         if (ShellRegistration.ForCurrentUser(Environment.ProcessPath!).IsBackgroundRegistered)
         {
             new BackgroundControl().Start();
+        }
+    }
+
+    /// <summary>The gate. Nothing PicKit does is on screen until it returns true.</summary>
+    private async Task<bool> SignInAsync(PublikClient publik, SignInWindow window)
+    {
+        void OnRequest() => Dispatcher.BeginInvoke(() =>
+        {
+            if (_inbox.TakeReportRequest())
+            {
+                window.OpenReport();
+            }
+            else if (window.IsVisible)
+            {
+                window.Activate();
+            }
+        });
+
+        // Closing the window while it's still checking has to end the app straight away.
+        var dismissed = new TaskCompletionSource<bool>();
+        window.Closed += (_, _) => dismissed.TrySetResult(false);
+        window.ContentRendered += (_, _) => OnRequest();
+        _inbox.RequestArrived += OnRequest;
+        try
+        {
+            var signedIn = await await Task.WhenAny(publik.EnsureSignedInAsync(window), dismissed.Task);
+            return signedIn && !window.IsDismissed;
+        }
+        finally
+        {
+            _inbox.RequestArrived -= OnRequest;
+        }
+    }
+
+    /// <summary>Puts Report a Bug on the menu of PicKit's taskbar button.</summary>
+    private void AddTaskbarTask()
+    {
+        try
+        {
+            var task = new JumpTask
+            {
+                Title = BugReport.Title,
+                Description = BugReport.Title,
+                ApplicationPath = Environment.ProcessPath,
+                Arguments = LaunchRequest.SwitchFor(ShellAction.ReportBug),
+                IconResourcePath = Environment.ProcessPath,
+            };
+            JumpList.SetJumpList(this, new JumpList([task], showFrequent: false, showRecent: false));
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or UnauthorizedAccessException)
+        {
+            Log.Warn("Could not add to the taskbar menu", ex);
         }
     }
 
@@ -99,6 +194,7 @@ public partial class App : Application
     {
         Log.Error("Unhandled UI exception", e.Exception);
         e.Handled = true;
+        BugReport.NoteMessage(e.Exception.GetType().Name);
 
         new DialogService().ShowError(
             "Something went wrong.",

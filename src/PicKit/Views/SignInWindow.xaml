@@ -1,0 +1,68 @@
+<Window
+    x:Class="PicKit.Views.SignInWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="PicKit"
+    Width="480"
+    Height="720"
+    MinWidth="380"
+    MinHeight="420"
+    UseLayoutRounding="True"
+    WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <DockPanel
+            Margin="16,12,16,8"
+            DockPanel.Dock="Top"
+            LastChildFill="False">
+            <Button
+                x:Name="BackButton"
+                Click="OnBack"
+                Content="Back"
+                DockPanel.Dock="Left"
+                Visibility="Collapsed" />
+            <Button
+                x:Name="BugButton"
+                Width="36"
+                Height="36"
+                Click="OnReportBug"
+                DockPanel.Dock="Right"
+                Style="{StaticResource BugButton}" />
+        </DockPanel>
+
+        <Grid>
+            <StackPanel
+                x:Name="MessagePanel"
+                Margin="32,0,32,60"
+                VerticalAlignment="Center">
+                <TextBlock
+                    x:Name="HeadingText"
+                    HorizontalAlignment="Center"
+                    FontSize="20"
+                    FontWeight="SemiBold"
+                    Text="Sign in with publik" />
+                <TextBlock
+                    x:Name="BodyText"
+                    Margin="0,10,0,0"
+                    AutomationProperties.LiveSetting="Polite"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="PrivacyText"
+                    Margin="0,14,0,0"
+                    Style="{StaticResource BodyHint}"
+                    Text="PicKit tells publik that it opened and that it's still running. Your images stay on this PC."
+                    TextAlignment="Center" />
+                <Button
+                    x:Name="ActionButton"
+                    MinWidth="160"
+                    Margin="0,22,0,0"
+                    HorizontalAlignment="Center"
+                    Click="OnAction"
+                    IsDefault="True"
+                    Style="{DynamicResource AccentButtonStyle}" />
+            </StackPanel>
+
+            <Border x:Name="WebHost" Visibility="Collapsed" />
+        </Grid>
+    </DockPanel>
+</Window>

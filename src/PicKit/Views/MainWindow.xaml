@@ -48,6 +48,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal">
@@ -112,10 +113,11 @@
                         Opacity="0.7"
                         Style="{StaticResource IconText}"
                         Text="&#xE70F;" />
+                    <!--  Asks for a comfortable width, but gives it up in a small window, which MinWidth wouldn't.  -->
+                    <Border Grid.Column="1" Width="160" />
                     <TextBox
                         x:Name="RenameBar"
                         Grid.Column="1"
-                        MinWidth="160"
                         AutomationProperties.Name="Image name"
                         LostKeyboardFocus="OnRenameBarLostFocus"
                         PreviewKeyDown="OnRenameBarKeyDown"
@@ -124,8 +126,15 @@
                         ToolTip="Rename this image" />
                 </Grid>
 
-                <StackPanel
+                <Button
+                    x:Name="BugButton"
                     Grid.Column="2"
+                    Margin="8,0"
+                    Click="OnReportBug"
+                    Style="{StaticResource BugButton}" />
+
+                <StackPanel
+                    Grid.Column="3"
                     Orientation="Horizontal"
                     Visibility="{Binding ShowsEditorCommands, Converter={StaticResource BooleanToVisibility}}">
                     <Button
