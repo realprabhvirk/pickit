@@ -8,7 +8,7 @@
     Title="{Binding WindowTitle}"
     Width="1180"
     Height="760"
-    MinWidth="820"
+    MinWidth="760"
     MinHeight="480"
     AllowDrop="True"
     UseLayoutRounding="True">
@@ -113,10 +113,11 @@
                         Opacity="0.7"
                         Style="{StaticResource IconText}"
                         Text="&#xE70F;" />
+                    <!--  Asks for a comfortable width, but gives it up in a small window, which MinWidth wouldn't.  -->
+                    <Border Grid.Column="1" Width="160" />
                     <TextBox
                         x:Name="RenameBar"
                         Grid.Column="1"
-                        MinWidth="160"
                         AutomationProperties.Name="Image name"
                         LostKeyboardFocus="OnRenameBarLostFocus"
                         PreviewKeyDown="OnRenameBarKeyDown"
