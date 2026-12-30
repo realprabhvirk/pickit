@@ -57,9 +57,16 @@ internal sealed class FakePublik : IDisposable
     public void Dispose()
     {
         _listener.Close();
-        if (Directory.Exists(Folder))
+        try
         {
-            Directory.Delete(Folder, recursive: true);
+            if (Directory.Exists(Folder))
+            {
+                Directory.Delete(Folder, recursive: true);
+            }
+        }
+        catch (IOException)
+        {
+            // Passing the gate starts counting in the background, which may still have a file open.
         }
     }
 

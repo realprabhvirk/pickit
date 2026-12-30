@@ -8,7 +8,7 @@
     Title="{Binding WindowTitle}"
     Width="1180"
     Height="760"
-    MinWidth="760"
+    MinWidth="820"
     MinHeight="480"
     AllowDrop="True"
     UseLayoutRounding="True">

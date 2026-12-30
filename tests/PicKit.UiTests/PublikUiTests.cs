@@ -22,18 +22,18 @@ public class PublikUiTests
 
     [Theory]
     [InlineData(1000)]
-    [InlineData(760)]
+    [InlineData(0)]
     public void The_bug_button_is_at_the_top_right_and_covers_nothing(double width) => UiHarness.Run(async harness =>
     {
         var window = harness.Window;
-        window.Width = width;
+        window.Width = Math.Max(width, window.MinWidth);
         harness.Pump();
         var root = (FrameworkElement)window.Content;
 
         var alone = BoundsOf(window.BugButton, root);
         Assert.Equal("Report a Bug", AutomationProperties.GetName(window.BugButton));
         Assert.Equal(16, root.ActualWidth - alone.Right, 1d);
-        harness.Screenshot($"bug-button-home-{width}");
+        harness.Screenshot($"bug-button-home-{window.Width}");
 
         await TestFiles.OpenPhoto(harness, 1600, 1000);
         harness.Pump();
@@ -44,9 +44,9 @@ public class PublikUiTests
         Assert.All(others.Where(control => !window.BugButton.IsAncestorOf(control)), control =>
         {
             var overlap = Rect.Intersect(button, BoundsOf(control, root));
-            Assert.True(overlap.IsEmpty || overlap.Width * overlap.Height < 1, $"It covers {AutomationProperties.GetName(control)}");
+            Assert.True(overlap.IsEmpty || overlap.Width * overlap.Height < 1, $"It covers {AutomationProperties.GetName(control)} by {overlap.Width:0} px");
         });
-        harness.Screenshot($"bug-button-editor-{width}");
+        harness.Screenshot($"bug-button-editor-{window.Width}");
     });
 
     [Theory]
